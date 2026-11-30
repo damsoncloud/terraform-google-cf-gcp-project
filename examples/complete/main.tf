@@ -7,7 +7,7 @@ module "hierarchy" {
 
 module "bootstrap" {
   source  = "damsoncloud/cf-bootstrap/google"
-  version = "0.8.0"
+  version = "0.9.0"
 
   organization_id = var.organization_id
   folders         = module.hierarchy.folders
@@ -16,7 +16,7 @@ module "bootstrap" {
 
 module "organization" {
   source  = "damsoncloud/cf-organization/google"
-  version = "0.5.0"
+  version = "0.7.0"
 
   organization_id     = var.organization_id
   domain              = var.domain
@@ -39,7 +39,7 @@ module "organization" {
 
 module "vpc_service_controls" {
   source  = "damsoncloud/cf-organization/google//modules/vpc-service-controls"
-  version = "0.5.0"
+  version = "0.7.0"
 
   organization_id = var.organization_id
   mode            = var.mode
@@ -62,7 +62,7 @@ module "vpc_service_controls" {
 
 module "observability" {
   source  = "damsoncloud/cf-observability/google"
-  version = "0.1.1"
+  version = "0.2.0"
 
   organization_id          = var.organization_id
   domain                   = var.domain
