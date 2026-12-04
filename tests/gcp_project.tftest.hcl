@@ -250,7 +250,7 @@ run "no_perimeter" {
   }
 }
 
-run "perimeter_dry_run" {
+run "perimeter" {
   variables {
     vpc_service_controls = {
       perimeter_name = "accessPolicies/555555555555/servicePerimeters/cloud_foundations_production"
@@ -279,10 +279,10 @@ run "perimeter_dry_run" {
 
   assert {
     condition = (
-      length(google_access_context_manager_service_perimeter_ingress_policy.rules) == 0 &&
+      toset(keys(google_access_context_manager_service_perimeter_ingress_policy.rules)) == toset(["prod-backend-e5f6: Partner uploads", "prod-backend-e5f6: Support engineers"]) &&
       toset(keys(google_access_context_manager_service_perimeter_dry_run_ingress_policy.rules)) == toset(["prod-backend-e5f6: Partner uploads", "prod-backend-e5f6: Support engineers"])
     )
-    error_message = "In dry-run mode, the project's ingress rules must be added to the dry-run configuration only, with titles prefixed by the project ID."
+    error_message = "The project's ingress rules must be added to both configurations, with titles prefixed by the project ID."
   }
 
   assert {
@@ -300,12 +300,11 @@ run "perimeter_dry_run" {
   }
 }
 
-run "perimeter_enforced" {
+run "perimeter_common" {
   variables {
     environment = "common"
     vpc_service_controls = {
       perimeter_name = "accessPolicies/555555555555/servicePerimeters/cloud_foundations_production"
-      mode           = "enforced"
       ingress_rules = {
         "Partner uploads" = {
           identities = ["serviceAccount:uploader@partner-project.iam.gserviceaccount.com"]
@@ -320,7 +319,7 @@ run "perimeter_enforced" {
       toset(keys(google_access_context_manager_service_perimeter_ingress_policy.rules)) == toset(["cmn-backend-e5f6: Partner uploads"]) &&
       toset(keys(google_access_context_manager_service_perimeter_dry_run_ingress_policy.rules)) == toset(["cmn-backend-e5f6: Partner uploads"])
     )
-    error_message = "In enforced mode, a common project's ingress rules must be added to both configurations."
+    error_message = "A common project's ingress rules must be added to both configurations."
   }
 }
 
@@ -331,7 +330,6 @@ run "outside_perimeter" {
     environment = "development"
     vpc_service_controls = {
       perimeter_name = "accessPolicies/555555555555/servicePerimeters/cloud_foundations_production"
-      mode           = "enforced"
       ingress_rules = {
         "Partner uploads" = {
           identities = ["serviceAccount:uploader@partner-project.iam.gserviceaccount.com"]
@@ -358,7 +356,6 @@ run "invalid_perimeter" {
   variables {
     vpc_service_controls = {
       perimeter_name = "cloud_foundations_production"
-      mode           = "strict"
       environments   = ["staging"]
       ingress_rules = {
         "No identity"  = {}
