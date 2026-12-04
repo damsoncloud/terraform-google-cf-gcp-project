@@ -1,7 +1,6 @@
 locals {
-  perimeter_member   = var.vpc_service_controls != null && contains(try(var.vpc_service_controls.environments, []), var.environment)
-  perimeter_enforced = local.perimeter_member && try(var.vpc_service_controls.mode, null) == "enforced"
-  access_policy      = try(regex("^accessPolicies/[0-9]+", var.vpc_service_controls.perimeter_name), null)
+  perimeter_member = var.vpc_service_controls != null && contains(try(var.vpc_service_controls.environments, []), var.environment)
+  access_policy    = try(regex("^accessPolicies/[0-9]+", var.vpc_service_controls.perimeter_name), null)
 
   # Titles are unique in the perimeter, which holds the rules of every module and project
   perimeter_ingress_rules = !local.perimeter_member ? {} : {
@@ -26,9 +25,8 @@ resource "google_access_context_manager_service_perimeter_dry_run_resource" "pro
   resource       = "projects/${google_project.project.number}"
 }
 
-# Rules are added to the enforced configuration only when enforced, and always to the dry-run configuration
 resource "google_access_context_manager_service_perimeter_ingress_policy" "rules" {
-  for_each = local.perimeter_enforced ? local.perimeter_ingress_rules : {}
+  for_each = local.perimeter_ingress_rules
 
   perimeter = var.vpc_service_controls.perimeter_name
   title     = each.key

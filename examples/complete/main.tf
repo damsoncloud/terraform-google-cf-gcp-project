@@ -75,7 +75,6 @@ module "observability" {
 
   vpc_service_controls = {
     perimeter_name = module.vpc_service_controls.perimeter_name
-    mode           = var.mode
   }
 }
 
@@ -164,7 +163,6 @@ module "gcp_project" {
 
   vpc_service_controls = {
     perimeter_name = module.vpc_service_controls.perimeter_name
-    mode           = var.mode
     ingress_rules  = each.value.ingress_rules
   }
 
