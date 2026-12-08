@@ -62,7 +62,7 @@ module "vpc_service_controls" {
 
 module "observability" {
   source  = "damsoncloud/cf-observability/google"
-  version = "0.2.0"
+  version = "0.3.1"
 
   organization_id          = var.organization_id
   domain                   = var.domain
